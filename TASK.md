@@ -1,4 +1,8 @@
-Ticket: project scaffolding and HTML shell
+# Context
+
+This project is a static web app for an offline-first learning tool.
+
+# Ticket: project scaffolding and HTML shell
 
 Create the directory structure and base HTML shell following `tmp/fpcl`.
 
