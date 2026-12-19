@@ -1,0 +1,33 @@
+body {
+	width: 100%;
+	height: 100%;
+}
+
+#content {
+	min-height: 90%;
+}
+
+#header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+#header .logo {
+	font-weight: 700;
+}
+
+.card {
+	margin: var(--universal-margin);
+}
+
+.footer-sticky {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	background: inherit;
+	border-top: .0625rem solid var(--border-color);
+	padding: calc(var(--universal-padding)) var(--universal-padding);
+	font-size: .875rem;
+	text-align: center;
+}
