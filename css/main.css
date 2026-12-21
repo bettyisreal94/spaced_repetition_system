@@ -25,9 +25,39 @@ body {
 	position: sticky;
 	bottom: 0;
 	z-index: 10;
-	background: inherit;
+	background: var(--back-color);
 	border-top: .0625rem solid var(--border-color);
 	padding: calc(var(--universal-padding)) var(--universal-padding);
 	font-size: .875rem;
 	text-align: center;
+	color: var(--fore-color);
+}
+
+.footer-sticky a {
+	color: var(--fore-color);
+}
+
+/* Theme color variables (exported for component use).
+   Values are supplied by the theme stylesheet; declared here so the names
+   are always available to every rule in main.css. */
+:root {
+	--fore-color: #fdfdfd;
+	--back-color: #111;
+	--blockquote-color: #f57c00;
+}
+
+/* Layout helpers */
+.row {
+	display: flex;
+	flex-flow: row wrap;
+}
+
+.row > * {
+	flex: 0 1 auto;
+	padding: calc(var(--universal-padding) / 2);
+}
+
+/* Helper for JSON textareas so content stays readable when it wraps. */
+.monospaced {
+	font-family: monospace;
 }
