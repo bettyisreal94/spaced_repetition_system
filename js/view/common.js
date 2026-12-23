@@ -105,5 +105,8 @@ function toggleTheme() {
  * registers callback to cycle theme button
  */
 function registerCycleThemeCallback() {
-    document.getElementById("cycle-theme").addEventListener("click", toggleTheme);
+    var button = document.getElementById("cycle-theme");
+    if (button) {
+        button.addEventListener("click", toggleTheme);
+    }
 }

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="utf-8">
+        <title>S2 Learning Tool Unit Tests</title>
+    </head>
+    <body>
+        <div id="mocha"></div>
+        <script src="js/vendor/chai.js"></script>
+        <script src="js/vendor/mocha.js"></script>
+        <script class="mocha-init">
+            mocha.setup('bdd');
+            mocha.checkLeaks();
+        </script>
+        <script src="js/model/decks.js" charset="utf-8"></script>
+        <script src="js/model/users.js" charset="utf-8"></script>
+        <script src="js/test.js" charset="utf-8"></script>
+        <script type="text/javascript">
+            mocha.run();
+        </script>
+    </body>
+</html>

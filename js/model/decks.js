@@ -94,3 +94,17 @@ function deleteDeck(deckId) {
     localStorage.setItem("index", JSON.stringify(archiveIndex));
     localStorage.removeItem("deck-" + deckId);
 }
+
+/**
+ * @returns true if offline mode is enabled
+ */
+function getOfflineMode() {
+    return JSON.parse(localStorage.getItem("offline") || "false");
+}
+
+/**
+ * Toggles offline mode
+ */
+function toggleOfflineMode() {
+    localStorage.setItem("offline", JSON.stringify(!getOfflineMode()));
+}
