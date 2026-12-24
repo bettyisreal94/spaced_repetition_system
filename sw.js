@@ -6,7 +6,7 @@ const ASSETS = [
     './css/main.css',
     './css/mini-dark.min.css',
     './css/mini-nord.css',
-    './js/model/topics.js',
+    './js/model/decks.js',
     './js/model/users.js',
     './js/view/common.js',
     './js/view/index.js',
