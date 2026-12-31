@@ -1,10 +1,15 @@
 /**
+ * localStorage key holding the array of deck ids
+ */
+const deckKey = "index";
+
+/**
  * Starts the local storage if required
  */
 function initDb() {
-    var archiveIndex = localStorage.getItem("index");
+    var archiveIndex = localStorage.getItem(deckKey);
     if (!archiveIndex) {
-        localStorage.setItem("index", "[]");
+        localStorage.setItem(deckKey, "[]");
     }
 }
 
@@ -26,7 +31,22 @@ function uuidv4() {
 }
 
 /**
- * Generates a learning deck in the archive index
+ * Generates a localStorage key for a deck id
+ */
+function deckIdKey(deckId) {
+    return `deck-${deckId}`;
+}
+
+/**
+ * Lists all decks
+ */
+function getDecks() {
+    var index = localStorage.getItem(deckKey);
+    return JSON.parse((!!index) ? index : "[]");
+}
+
+/**
+ * Creates a new empty deck in the archive index
  * @returns the new deck id
  */
 function createDeck() {
@@ -38,19 +58,11 @@ function createDeck() {
     };
 
     var archiveIndex = getDecks();
-    archiveIndex.push(deck);
-    localStorage.setItem("index", JSON.stringify(archiveIndex));
-    localStorage.setItem("deck-" + deckId, JSON.stringify(deck));
+    archiveIndex.push(deckId);
+    localStorage.setItem(deckKey, JSON.stringify(archiveIndex));
+    localStorage.setItem(deckIdKey(deckId), JSON.stringify(deck));
 
     return deckId;
-}
-
-/**
- * Lists all decks
- */
-function getDecks() {
-    let index = localStorage.getItem("index");
-    return JSON.parse((!!index)? index : "[]");
 }
 
 /**
@@ -59,7 +71,7 @@ function getDecks() {
  * @returns null if there isn't a deck with this id; or a deck object
  */
 function getDeck(deckId) {
-    return JSON.parse(localStorage.getItem("deck-" + deckId));
+    return JSON.parse(localStorage.getItem(deckIdKey(deckId)));
 }
 
 /**
@@ -69,11 +81,24 @@ function getDeck(deckId) {
  */
 function updateDeck(deckId, newDeck) {
     var oldDeck = getDeck(deckId);
-    localStorage.setItem("deck-" + deckId, JSON.stringify({
+    localStorage.setItem(deckIdKey(deckId), JSON.stringify({
         id: deckId,
         title: newDeck.title || oldDeck.title,
         contents: newDeck.contents
     }));
+}
+
+/**
+ * Renames a deck on the database
+ * @param deckId deck id
+ * @param newName new deck title
+ */
+function updateDeckName(deckId, newName) {
+    var deck = getDeck(deckId);
+    updateDeck(deckId, {
+        title: newName,
+        contents: deck.contents
+    });
 }
 
 /**
@@ -91,8 +116,50 @@ function deleteDeck(deckId) {
         }
     }
 
-    localStorage.setItem("index", JSON.stringify(archiveIndex));
-    localStorage.removeItem("deck-" + deckId);
+    localStorage.setItem(deckKey, JSON.stringify(archiveIndex));
+    localStorage.removeItem(deckIdKey(deckId));
+}
+
+/**
+ * @returns a JSON backup of all decks, keyed by deck id
+ */
+function exportDecks() {
+    var backup = {};
+    var archiveIndex = getDecks();
+
+    for (var i = 0; i < archiveIndex.length; i++) {
+        var deckId = archiveIndex[i];
+        var deck = getDeck(deckId);
+        backup[deckId] = deck;
+    }
+
+    return backup;
+}
+
+/**
+ * Replaces the local state with the decks from a backup
+ * @param backup JSON deck backup, keyed by deck id
+ */
+function importDecks(backup) {
+    // removing existing decks in database
+    var archiveIndex = getDecks();
+
+    for (var i = 0; i < archiveIndex.length; i++) {
+        var deckId = archiveIndex[i];
+        localStorage.removeItem(deckIdKey(deckId));
+    }
+
+    // filling database with new decks
+    archiveIndex = [];
+
+    for (var id in backup) {
+        var deck = backup[id];
+        localStorage.setItem(deckIdKey(id), JSON.stringify(deck));
+
+        archiveIndex.push(id);
+    }
+
+    localStorage.setItem(deckKey, JSON.stringify(archiveIndex));
 }
 
 /**
