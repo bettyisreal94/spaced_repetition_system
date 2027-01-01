@@ -40,6 +40,94 @@ describe("Model Tests", function() {
         });
     });
 
+    describe("Decks", function() {
+        beforeEach(function() {
+            dropDb();
+            initDb();
+        });
+
+        it("sets up the index when the database is empty", function(done) {
+            dropDb();
+            chai.assert.isNull(localStorage.getItem("index"));
+
+            initDb();
+            chai.assert.equal(localStorage.getItem("index"), "[]");
+            chai.assert.deepEqual(getDecks(), []);
+            done();
+        });
+
+        it("doesn't get inexistent decks", function(done) {
+            chai.assert.isNull(getDeck("some deck"));
+            done();
+        });
+
+        it("creates decks", function(done) {
+            var deckId = createDeck();
+            var deck = getDeck(deckId);
+
+            chai.assert.ok(!!deckId);
+            chai.assert.equal(deck.id, deckId);
+            chai.assert.ok(!!deck.title);
+            chai.assert.deepEqual(getDecks(), [deckId]);
+            done();
+        });
+
+        it("reads, updates, and deletes a deck", function(done) {
+            var deckId = createDeck();
+            var deck = getDeck(deckId);
+            var oldTitle = deck.title;
+
+            updateDeck(deckId, {
+                title: "Renamed",
+                contents: "Hello Joe!"
+            });
+            deck = getDeck(deckId);
+            chai.assert.equal(deck.title, "Renamed");
+            chai.assert.equal(deck.contents, "Hello Joe!");
+
+            deleteDeck(deckId);
+            chai.assert.isNull(getDeck(deckId));
+            chai.assert.deepEqual(getDecks(), []);
+            chai.assert.ok(oldTitle === "New deck");
+            done();
+        });
+
+        it("renames a deck with updateDeckName", function(done) {
+            var deckId = createDeck();
+            updateDeckName(deckId, "My Deck");
+            chai.assert.equal(getDeck(deckId).title, "My Deck");
+            done();
+        });
+
+        it("restores state from an export/import round-trip", function(done) {
+            var id1 = createDeck();
+            var id2 = createDeck();
+            updateDeckName(id1, "First deck");
+            updateDeckName(id2, "Second deck");
+
+            var backup = exportDecks();
+            chai.assert.equal(Object.keys(backup).length, 2);
+
+            dropDb();
+            initDb();
+            chai.assert.deepEqual(getDecks(), []);
+
+            importDecks(backup);
+            chai.assert.deepEqual(getDecks().sort(), [id1, id2].sort());
+            chai.assert.deepEqual(getDeck(id1), {
+                id: id1,
+                title: "First deck",
+                contents: ""
+            });
+            chai.assert.deepEqual(getDeck(id2), {
+                id: id2,
+                title: "Second deck",
+                contents: ""
+            });
+            done();
+        });
+    });
+
     describe("BaaS API client", function() {
         const originalFetch = window.fetch;
         const saved = {};
